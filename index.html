@@ -1,0 +1,687 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+#hcr{font-family:'Nunito',sans-serif;background:#f0f8ff;color:#1a2340;min-height:600px;overflow:hidden;position:relative;}
+.screen{display:none;flex-direction:column;align-items:center;padding:1.2rem;min-height:600px;}
+.screen.active{display:flex;}
+.game-font{font-family:'Fredoka One',cursive;}
+
+/* HQ SCREEN */
+#s-hq{background:linear-gradient(160deg,#e8f4ff 0%,#f0fff8 100%);justify-content:flex-start;gap:.8rem;}
+.hq-header{display:flex;align-items:center;gap:.8rem;width:100%;}
+.hq-logo{background:#1a6fc4;color:#fff;font-family:'Fredoka One',cursive;font-size:1.1rem;padding:.4rem .9rem;border-radius:20px;letter-spacing:1px;}
+.hq-title{font-family:'Fredoka One',cursive;font-size:1.8rem;color:#1a2340;line-height:1.1;}
+.body-map{width:100%;max-width:560px;position:relative;}
+.body-map svg{width:100%;height:auto;}
+.order-card{background:#fff;border:2px solid #1a6fc4;border-radius:16px;padding:1rem 1.3rem;width:100%;max-width:560px;}
+.order-title{font-family:'Fredoka One',cursive;font-size:1rem;color:#1a6fc4;letter-spacing:1px;margin-bottom:.5rem;}
+.order-detail{font-size:.9rem;color:#334;line-height:1.7;}
+.order-detail strong{color:#1a2340;font-weight:700;}
+.route-pills{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem;}
+.route-pill{font-size:.8rem;font-weight:700;padding:3px 12px;border-radius:20px;}
+.pill-pick{background:#e8f4ff;color:#0c447c;border:1px solid #85b7eb;}
+.pill-drop{background:#eaf3de;color:#27500a;border:1px solid #97c459;}
+.pill-time{background:#faeeda;color:#633806;border:1px solid #ef9f27;}
+.btn-go{font-family:'Fredoka One',cursive;font-size:1.3rem;letter-spacing:2px;background:#1a6fc4;color:#fff;border:none;padding:.7rem 2.5rem;border-radius:50px;cursor:pointer;transition:transform .15s,background .15s;margin-top:.3rem;}
+.btn-go:hover{background:#0c447c;transform:scale(1.04);}
+.btn-go:disabled{opacity:.4;pointer-events:none;}
+.delivery-counter{font-size:.85rem;color:#7a8baa;font-weight:700;}
+
+/* RUNNER SCREEN */
+#s-run{background:#0d1b3e;padding:0;justify-content:flex-start;}
+#run-hud{display:flex;justify-content:space-between;align-items:center;padding:.6rem 1rem;background:rgba(255,255,255,0.06);width:100%;flex-wrap:wrap;gap:.4rem;}
+.hud-item{font-size:.8rem;color:#aac8f0;font-weight:700;}
+.hud-timer{font-family:'Fredoka One',cursive;font-size:1.3rem;color:#ffd86e;}
+.hud-pkg{font-size:.75rem;padding:3px 10px;border-radius:12px;background:rgba(255,255,255,0.1);color:#fff;}
+.hud-pkg.collected{background:#1d9e75;color:#e1f5ee;}
+#game-canvas{width:100%;display:block;cursor:pointer;}
+#run-instructions{color:#aac8f0;font-size:.8rem;text-align:center;padding:.4rem;background:rgba(0,0,0,.3);width:100%;}
+
+/* DELIVERY DROP */
+#s-drop{background:linear-gradient(160deg,#e8fff4 0%,#e8f4ff 100%);justify-content:center;gap:1rem;}
+.drop-anim-box{width:100%;max-width:420px;background:#fff;border-radius:20px;border:2px solid #1d9e75;padding:1.5rem;text-align:center;}
+.drop-icon{font-size:4rem;margin-bottom:.5rem;}
+.drop-hormone{font-family:'Fredoka One',cursive;font-size:1.6rem;color:#1a2340;}
+.drop-effect{font-size:.95rem;color:#334;line-height:1.6;margin-top:.5rem;}
+.change-bars{margin-top:.8rem;display:flex;flex-direction:column;gap:.4rem;}
+.change-bar-row{display:flex;align-items:center;gap:.6rem;font-size:.82rem;color:#556;}
+.change-bar-track{flex:1;height:10px;background:#e8eef8;border-radius:5px;overflow:hidden;}
+.change-bar-fill{height:100%;border-radius:5px;background:#1d9e75;transition:width 1.2s ease;}
+.points-badge{font-family:'Fredoka One',cursive;font-size:1.1rem;color:#fff;background:#1a6fc4;display:inline-block;padding:.3rem 1.2rem;border-radius:20px;margin-top:.8rem;}
+
+/* DELIVERY LOG */
+#s-log{background:#f5f9ff;gap:.8rem;justify-content:flex-start;}
+.log-title{font-family:'Fredoka One',cursive;font-size:1.6rem;color:#1a2340;align-self:flex-start;}
+.log-entries{width:100%;display:flex;flex-direction:column;gap:.6rem;max-height:380px;overflow-y:auto;}
+.log-entry{background:#fff;border-radius:14px;border:1.5px solid #d0e0f8;padding:.8rem 1rem;display:grid;grid-template-columns:auto 1fr;gap:.5rem .8rem;align-items:start;}
+.log-icon{font-size:1.8rem;grid-row:span 3;}
+.log-h{font-weight:700;font-size:.9rem;color:#1a2340;}
+.log-where{font-size:.78rem;color:#1a6fc4;font-weight:700;}
+.log-what{font-size:.78rem;color:#556;line-height:1.4;}
+.log-new{border-color:#1d9e75;background:#f0fff8;}
+
+/* BOSS LEVEL */
+#s-boss{background:linear-gradient(160deg,#1a0a30 0%,#0d1b3e 100%);gap:.8rem;justify-content:flex-start;}
+.boss-title{font-family:'Fredoka One',cursive;font-size:1.8rem;color:#ffd86e;text-align:center;}
+.boss-sub{font-size:.88rem;color:#aac8f0;text-align:center;max-width:460px;}
+.boss-sequence{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;width:100%;}
+.seq-step{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.15);border-radius:14px;padding:.6rem .9rem;text-align:center;min-width:110px;transition:all .3s;}
+.seq-step.done{background:rgba(29,158,117,.25);border-color:#1d9e75;}
+.seq-step.active-step{background:rgba(26,111,196,.3);border-color:#5dcaa5;animation:pulseBoss .8s ease-in-out infinite alternate;}
+@keyframes pulseBoss{from{border-color:#5dcaa5}to{border-color:#ffd86e}}
+.seq-step .step-num{font-family:'Fredoka One',cursive;font-size:1.1rem;color:#ffd86e;}
+.seq-step .step-name{font-size:.75rem;color:#aac8f0;margin-top:2px;}
+.seq-step.done .step-name{color:#9fe1cb;}
+#boss-canvas{width:100%;display:block;border-radius:12px;cursor:pointer;}
+.boss-hud{display:flex;justify-content:space-between;align-items:center;padding:.5rem 1rem;background:rgba(255,255,255,.06);width:100%;border-radius:10px;}
+.transform-box{width:100%;background:rgba(255,255,255,.06);border:2px solid #ffd86e;border-radius:16px;padding:1.2rem;text-align:center;display:none;}
+.transform-box.show{display:block;}
+.transform-title{font-family:'Fredoka One',cursive;font-size:1.4rem;color:#ffd86e;}
+.transform-chars{display:flex;gap:2rem;justify-content:center;margin:1rem 0;font-size:3rem;}
+.transform-desc{font-size:.85rem;color:#aac8f0;line-height:1.6;}
+
+/* RANK SCREEN */
+#s-rank{background:linear-gradient(160deg,#fffbf0 0%,#f0f8ff 100%);justify-content:center;gap:1rem;}
+.rank-badge{text-align:center;}
+.rank-icon{font-size:5rem;}
+.rank-title{font-family:'Fredoka One',cursive;font-size:2rem;color:#1a2340;margin-top:.3rem;}
+.rank-stars{font-size:1.8rem;letter-spacing:4px;}
+.rank-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;width:100%;max-width:480px;}
+.stat-box{background:#fff;border-radius:14px;border:1.5px solid #d0e0f8;padding:.8rem;text-align:center;}
+.stat-val{font-family:'Fredoka One',cursive;font-size:1.5rem;color:#1a6fc4;}
+.stat-lbl{font-size:.72rem;color:#7a8baa;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.bonus-card{background:#fff;border:2px solid #ffa500;border-radius:16px;padding:1rem 1.3rem;width:100%;max-width:480px;}
+.bonus-title{font-family:'Fredoka One',cursive;font-size:1rem;color:#854f0b;margin-bottom:.4rem;}
+.bonus-text{font-size:.88rem;color:#334;line-height:1.6;}
+</style>
+
+<div id="hcr">
+
+<!-- SCREEN 1: BODY HQ BRIEFING -->
+<div id="s-hq" class="screen active">
+  <div class="hq-header">
+    <div class="hq-logo">BODY HQ</div>
+    <div style="font-size:.85rem;color:#7a8baa;font-weight:700;">Hormone Courier Dispatch</div>
+  </div>
+  <div class="hq-title">Hormone Courier Rush</div>
+
+  <div class="body-map">
+    <svg viewBox="0 0 560 260" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+      <rect width="560" height="260" fill="#e8f4ff" rx="14"/>
+      <ellipse cx="140" cy="50" rx="28" ry="22" fill="#fde8c8" stroke="#e8a052" stroke-width="1.5"/>
+      <text x="140" y="54" text-anchor="middle" font-size="10" font-family="Nunito,sans-serif" font-weight="700" fill="#7a3a06">Pituitary</text>
+      <rect x="116" y="78" width="48" height="30" rx="8" fill="#fde8c8" stroke="#e8a052" stroke-width="1.5"/>
+      <text x="140" y="97" text-anchor="middle" font-size="9" font-family="Nunito,sans-serif" font-weight="700" fill="#7a3a06">Thyroid</text>
+      <ellipse cx="200" cy="130" rx="22" ry="28" fill="#ffd6d6" stroke="#e05050" stroke-width="1.5"/>
+      <text x="200" y="134" text-anchor="middle" font-size="9" font-family="Nunito,sans-serif" font-weight="700" fill="#7a0a0a">Heart</text>
+      <ellipse cx="310" cy="120" rx="30" ry="22" fill="#d6f0e0" stroke="#3aaa6a" stroke-width="1.5"/>
+      <text x="310" y="119" text-anchor="middle" font-size="9" font-family="Nunito,sans-serif" font-weight="700" fill="#0a5a2a">Adrenals</text>
+      <text x="310" y="130" text-anchor="middle" font-size="8" font-family="Nunito,sans-serif" fill="#0a5a2a">(Kidneys)</text>
+      <rect x="390" y="95" width="50" height="36" rx="8" fill="#e8d6f8" stroke="#8050c8" stroke-width="1.5"/>
+      <text x="415" y="116" text-anchor="middle" font-size="9" font-family="Nunito,sans-serif" font-weight="700" fill="#3a1060">Ovaries/</text>
+      <text x="415" y="127" text-anchor="middle" font-size="9" font-family="Nunito,sans-serif" font-weight="700" fill="#3a1060">Testes</text>
+      <rect x="240" y="175" width="80" height="40" rx="8" fill="#fef4cc" stroke="#d4a010" stroke-width="1.5"/>
+      <text x="280" y="198" text-anchor="middle" font-size="9" font-family="Nunito,sans-serif" font-weight="700" fill="#6a4a00">Bones &amp;</text>
+      <text x="280" y="209" text-anchor="middle" font-size="9" font-family="Nunito,sans-serif" font-weight="700" fill="#6a4a00">Muscles</text>
+      <rect x="80" y="185" width="50" height="32" rx="8" fill="#d6e8f8" stroke="#3070b8" stroke-width="1.5"/>
+      <text x="105" y="204" text-anchor="middle" font-size="9" font-family="Nunito,sans-serif" font-weight="700" fill="#0a2a60">Pancreas</text>
+      <rect x="430" y="180" width="50" height="32" rx="8" fill="#ffd6e8" stroke="#c83070" stroke-width="1.5"/>
+      <text x="455" y="199" text-anchor="middle" font-size="9" font-family="Nunito,sans-serif" font-weight="700" fill="#600a30">Skin &amp;</text>
+      <text x="455" y="210" text-anchor="middle" font-size="9" font-family="Nunito,sans-serif" font-weight="700" fill="#600a30">Mood</text>
+      <path d="M140 72 Q170 100 200 108" fill="none" stroke="#1a6fc4" stroke-width="2" stroke-dasharray="5,3" opacity=".6"/>
+      <path d="M140 108 Q180 140 240 185" fill="none" stroke="#1a6fc4" stroke-width="2" stroke-dasharray="5,3" opacity=".6"/>
+      <path d="M310 142 Q300 165 280 175" fill="none" stroke="#1a6fc4" stroke-width="2" stroke-dasharray="5,3" opacity=".6"/>
+      <path d="M415 131 Q440 160 455 180" fill="none" stroke="#1a6fc4" stroke-width="2" stroke-dasharray="5,3" opacity=".6"/>
+      <circle cx="10" cy="10" r="6" fill="#ffd86e"/>
+      <text x="22" y="14" font-size="9" font-family="Nunito,sans-serif" fill="#556">Gland</text>
+      <circle cx="10" cy="28" r="6" fill="#c0dd97"/>
+      <text x="22" y="32" font-size="9" font-family="Nunito,sans-serif" fill="#556">Target</text>
+    </svg>
+  </div>
+
+  <div class="order-card" id="order-card">
+    <div class="order-title">DELIVERY ORDER #<span id="order-num">1</span></div>
+    <div class="order-detail" id="order-detail">Loading...</div>
+    <div class="route-pills">
+      <span class="route-pill pill-pick" id="pill-pick">Pickup: —</span>
+      <span class="route-pill pill-drop" id="pill-drop">Deliver to: —</span>
+      <span class="route-pill pill-time" id="pill-time">60s</span>
+    </div>
+  </div>
+  <div class="delivery-counter" id="delivery-counter">Delivery 1 of 5</div>
+  <button class="btn-go" id="btn-start-delivery" onclick="startDelivery()">START DELIVERY →</button>
+</div>
+
+<!-- SCREEN 2: RUNNER GAME -->
+<div id="s-run" class="screen">
+  <div id="run-hud">
+    <div class="hud-item">COURIER RUSH</div>
+    <div class="hud-timer" id="run-timer">60s</div>
+    <div class="hud-pkg" id="hud-pkg">📦 Collect package</div>
+    <div class="hud-item" id="hud-score-run">Score: 0</div>
+  </div>
+  <canvas id="game-canvas" height="340"></canvas>
+  <div id="run-instructions">TAP / CLICK or SPACE to jump — collect the right package, avoid obstacles!</div>
+</div>
+
+<!-- SCREEN 3: DELIVERY DROP -->
+<div id="s-drop" class="screen">
+  <div class="drop-anim-box" id="drop-anim-box">
+    <div class="drop-icon" id="drop-icon">🎉</div>
+    <div class="drop-hormone" id="drop-hormone">Growth Hormone</div>
+    <div class="drop-effect" id="drop-effect">Delivered successfully!</div>
+    <div class="change-bars" id="change-bars"></div>
+    <div class="points-badge" id="drop-points">+100 pts</div>
+  </div>
+  <button class="btn-go" id="btn-next" onclick="nextDelivery()">NEXT DELIVERY →</button>
+</div>
+
+<!-- SCREEN 4: DELIVERY LOG -->
+<div id="s-log" class="screen">
+  <div class="log-title">Delivery Log</div>
+  <div class="log-entries" id="log-entries"></div>
+  <button class="btn-go" onclick="startBossLevel()">BOSS LEVEL: THE PUBERTY RUSH →</button>
+</div>
+
+<!-- SCREEN 5: BOSS LEVEL -->
+<div id="s-boss" class="screen">
+  <div class="boss-title">BOSS LEVEL: THE PUBERTY RUSH</div>
+  <div class="boss-sub">Deliver 4 hormones in sequence within 90 seconds to trigger the Full Transformation!</div>
+  <div class="boss-sequence" id="boss-sequence"></div>
+  <div class="boss-hud">
+    <div class="hud-item" style="color:#aac8f0;">PUBERTY RUSH</div>
+    <div class="hud-timer" id="boss-timer">90s</div>
+    <div class="hud-item" style="color:#aac8f0;" id="boss-progress">Step 1 / 4</div>
+  </div>
+  <canvas id="boss-canvas" height="280"></canvas>
+  <div id="run-instructions" style="background:rgba(255,255,255,.04);color:#aac8f0;">TAP / CLICK or SPACE to jump — collect in order!</div>
+  <div class="transform-box" id="transform-box">
+    <div class="transform-title">FULL TRANSFORMATION COMPLETE!</div>
+    <div class="transform-chars" id="transform-chars">🧒 → 🧑</div>
+    <div class="transform-desc" id="transform-desc">All four puberty hormones delivered successfully! The body has transformed — growth, development, and new capabilities all activated.</div>
+    <button class="btn-go" style="margin-top:.8rem;" onclick="showRank()">SEE YOUR RANK →</button>
+  </div>
+</div>
+
+<!-- SCREEN 6: RANK -->
+<div id="s-rank" class="screen">
+  <div class="rank-badge">
+    <div class="rank-icon" id="rank-icon">🏆</div>
+    <div class="rank-title" id="rank-title">Master Courier</div>
+    <div class="rank-stars" id="rank-stars">⭐⭐⭐</div>
+  </div>
+  <div class="rank-stats">
+    <div class="stat-box"><div class="stat-val" id="stat-deliveries">5</div><div class="stat-lbl">Deliveries</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-score">0</div><div class="stat-lbl">Score</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-time">—</div><div class="stat-lbl">Avg Time</div></div>
+  </div>
+  <div class="bonus-card" id="bonus-card">
+    <div class="bonus-title" id="bonus-title">BONUS FACT: Melatonin</div>
+    <div class="bonus-text" id="bonus-text">Loading...</div>
+  </div>
+  <button class="btn-go" onclick="restartGame()">PLAY AGAIN ↺</button>
+</div>
+
+</div>
+
+<script>
+const deliveries = [
+  {id:1,hormone:"Growth Hormone",gland:"Pituitary Gland",target:"Bones & Muscles",time:55,icon:"🦴",color:"#e8a052",effect:"Bones grow longer and muscles strengthen. The height ruler ticks upward!",bars:[{label:"Bone length",val:85},{label:"Muscle mass",val:70}],factWhat:"Stimulates growth of bones and muscles during childhood and adolescence.",factLog:"Causes bones to lengthen and muscles to develop during growth spurts."},
+  {id:2,hormone:"Adrenaline",gland:"Adrenal Glands",target:"Heart & Muscles",time:50,icon:"⚡",color:"#e24b4a",effect:"Heart rate spikes! The character looks alert and energised. Fight-or-flight activated.",bars:[{label:"Heart rate",val:90},{label:"Alertness",val:95}],factWhat:"Triggers the body's 'fight-or-flight' response in stressful situations.",factLog:"Causes heart to pump faster and muscles to receive more blood instantly."},
+  {id:3,hormone:"Insulin",gland:"Pancreas",target:"Body Cells",time:50,icon:"🍬",color:"#3070b8",effect:"Blood sugar levels balance out. Cells open up to receive energy from glucose.",bars:[{label:"Blood sugar control",val:80},{label:"Cell energy",val:75}],factWhat:"Regulates blood sugar by helping cells absorb glucose from the bloodstream.",factLog:"Lowers blood glucose by allowing body cells to absorb and use sugar."},
+  {id:4,hormone:"Thyroid Hormone",gland:"Thyroid Gland",target:"All Body Cells",time:55,icon:"🔥",color:"#9050c8",effect:"Metabolism speeds up. Every cell in the body starts working faster and using energy.",bars:[{label:"Metabolism",val:78},{label:"Body temperature",val:65}],factWhat:"Controls the body's metabolic rate — how fast cells use energy.",factLog:"Increases metabolic rate, regulating energy use, temperature, and growth."},
+  {id:5,hormone:"Cortisol",gland:"Adrenal Glands",target:"Liver & Immune System",time:50,icon:"🌙",color:"#0f6e56",effect:"The body responds to stress — blood sugar rises slightly and inflammation is reduced.",bars:[{label:"Stress response",val:70},{label:"Inflammation control",val:60}],factWhat:"Manages the body's stress response and regulates inflammation.",factLog:"Released under stress — helps maintain energy supply and control immune response."}
+];
+
+const bossSequence = [
+  {name:"GnRH",full:"GnRH",from:"Hypothalamus",color:"#ffd86e",icon:"🧠"},
+  {name:"LH/FSH",full:"LH & FSH",from:"Pituitary",color:"#f09595",icon:"⚡"},
+  {name:"Testosterone/Estrogen",full:"Sex Hormones",from:"Gonads",color:"#9fe1cb",icon:"🌟"},
+  {name:"Growth Hormone",full:"Growth Hormone",from:"Pituitary",color:"#85b7eb",icon:"🦴"}
+];
+
+const bonusFacts = {
+  master:{title:"Bonus Fact: Oxytocin",text:"Called the 'love hormone', oxytocin is released during hugs, bonding moments, and social connection. It promotes trust and reduces anxiety — your body's built-in friendship chemical!"},
+  senior:{title:"Bonus Fact: Melatonin",text:"Produced by the pineal gland when it gets dark, melatonin signals your body that it's time to sleep. Screens at night suppress melatonin — that's why devices make it harder to fall asleep!"},
+  junior:{title:"Bonus Fact: Dopamine",text:"Dopamine is released when you achieve something or experience pleasure. It reinforces helpful behaviours by making you feel rewarded — your brain's own motivational coaching system!"}
+};
+
+let currentDelivery=0, score=0, totalTime=0, wrongPickups=0, deliveryTimes=[];
+let gameLoop=null, bossLoop=null;
+let timerInterval=null, timeLeft=0;
+let logEntries=[];
+let bossStep=0, bossDone=false;
+
+function goScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+function showHQ(){
+  goScreen('s-hq');
+  const d=deliveries[currentDelivery];
+  document.getElementById('order-num').textContent=d.id;
+  document.getElementById('order-detail').innerHTML=`Pick up <strong>${d.hormone}</strong> from the <strong>${d.gland}</strong>.<br>Deliver to: <strong>${d.target}</strong>`;
+  document.getElementById('pill-pick').textContent='Pickup: '+d.gland;
+  document.getElementById('pill-drop').textContent='Deliver to: '+d.target;
+  document.getElementById('pill-time').textContent=d.time+'s limit';
+  document.getElementById('delivery-counter').textContent='Delivery '+(currentDelivery+1)+' of '+deliveries.length;
+  document.getElementById('btn-next').textContent=currentDelivery<deliveries.length-1?'NEXT DELIVERY →':'SEE DELIVERY LOG →';
+}
+
+showHQ();
+
+// ── RUNNER ENGINE ──
+let courier={x:80,y:0,vy:0,onGround:true,hasPackage:false};
+let obstacles=[], packages=[], deliveryZone=null;
+let runPhase='collect', runW=560, runH=340;
+let frameCount=0, speedMult=1, deliveryStartTime=0;
+
+function startDelivery(){
+  deliveryStartTime=Date.now();
+  const d=deliveries[currentDelivery];
+  timeLeft=d.time;
+  document.getElementById('run-timer').textContent=timeLeft+'s';
+  document.getElementById('hud-pkg').textContent='Collect: '+d.hormone;
+  document.getElementById('hud-score-run').textContent='Score: '+score;
+  courier={x:80,y:0,vy:0,onGround:true,hasPackage:false};
+  obstacles=[];packages=[];deliveryZone=null;
+  runPhase='collect';frameCount=0;speedMult=1;
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    document.getElementById('run-timer').textContent=timeLeft+'s';
+    if(timeLeft<=0){clearInterval(timerInterval);endRun(false);}
+  },1000);
+  goScreen('s-run');
+  const canvas=document.getElementById('game-canvas');
+  canvas.width=canvas.offsetWidth||560;runW=canvas.width;
+  canvas.onclick=doJump;
+  document.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();doJump();}};
+  if(gameLoop)cancelAnimationFrame(gameLoop);
+  drawRunFrame();
+}
+
+function doJump(){if(courier.onGround){courier.vy=-11;courier.onGround=false;}}
+
+const GROUND=runH-70, COURIER_W=36, COURIER_H=42;
+const colors={road:'#1a2c50',ground:'#2a3f6a',sky:'#0d1b3e',building1:'#1e3560',building2:'#243d70',window:'#ffd86e',pkg:'#ffd86e',zone:'#1d9e75',obs:'#e24b4a',cloud:'#888'};
+
+function drawRunFrame(){
+  const canvas=document.getElementById('game-canvas');
+  if(!canvas){return;}
+  const ctx=canvas.getContext('2d');
+  runW=canvas.width;runH=canvas.height;
+  const GND=runH-70;
+
+  ctx.fillStyle=colors.sky;ctx.fillRect(0,0,runW,runH);
+
+  // Scrolling bg buildings
+  const bscroll=(frameCount*1.2)%200;
+  for(let i=0;i<5;i++){
+    const bx=(i*200-bscroll+runW)%runW-80;
+    const bh=60+((i*37)%80);
+    ctx.fillStyle=i%2===0?colors.building1:colors.building2;
+    ctx.fillRect(bx,GND-bh,70,bh);
+    ctx.fillStyle=colors.window;
+    for(let wy=GND-bh+10;wy<GND-10;wy+=18){
+      for(let wx=bx+8;wx<bx+60;wx+=20){
+        if((wy+wx+frameCount)%3!==0){ctx.fillRect(wx,wy,8,8);}
+      }
+    }
+  }
+
+  // Road
+  ctx.fillStyle=colors.road;ctx.fillRect(0,GND,runW,runH-GND);
+  ctx.fillStyle='#2a3f6a';ctx.fillRect(0,GND,runW,4);
+  ctx.fillStyle='rgba(255,255,255,.15)';
+  const dscroll=(frameCount*2.5)%80;
+  for(let x=0;x<runW;x+=80){ctx.fillRect((x-dscroll+runW*2)%runW,GND+18,40,4);}
+
+  // Blood cells floating
+  ctx.fillStyle='rgba(220,80,80,.25)';
+  for(let i=0;i<8;i++){
+    const bx=(i*130+(frameCount*1.8))%runW;
+    const by=GND-30-((i*23)%40);
+    ctx.beginPath();ctx.ellipse(bx,by,10,6,0,0,Math.PI*2);ctx.fill();
+  }
+
+  frameCount++;
+  speedMult=Math.min(1+frameCount/600,2);
+
+  // Spawn obstacles
+  if(frameCount%Math.floor(90/speedMult)===0){
+    const type=Math.random()<0.5?'spike':'blob';
+    obstacles.push({x:runW+20,y:GND-28,w:26,h:28,type});
+  }
+
+  // Spawn packages & delivery zone
+  if(runPhase==='collect'&&packages.length===0&&frameCount>80){
+    packages.push({x:runW+20,y:GND-46,label:deliveries[currentDelivery].hormone,correct:true});
+    if(Math.random()<0.5)packages.push({x:runW+180,y:GND-46,label:'Cortisol',correct:false});
+  }
+  if(runPhase==='deliver'&&!deliveryZone&&frameCount>20){
+    deliveryZone={x:runW+20,w:60,label:deliveries[currentDelivery].target};
+  }
+
+  // Update obstacles
+  obstacles.forEach(o=>{o.x-=2.5*speedMult;});
+  obstacles=obstacles.filter(o=>o.x>-50);
+  // Draw obstacles
+  obstacles.forEach(o=>{
+    if(o.type==='spike'){
+      ctx.fillStyle='#e24b4a';
+      ctx.beginPath();ctx.moveTo(o.x,o.y+o.h);ctx.lineTo(o.x+13,o.y);ctx.lineTo(o.x+26,o.y+o.h);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#f09595';
+      ctx.beginPath();ctx.moveTo(o.x+5,o.y+o.h);ctx.lineTo(o.x+13,o.y+8);ctx.lineTo(o.x+21,o.y+o.h);ctx.closePath();ctx.fill();
+    } else {
+      ctx.fillStyle='#888';ctx.beginPath();ctx.ellipse(o.x+13,o.y+14,14,12,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#aaa';ctx.beginPath();ctx.ellipse(o.x+13,o.y+14,8,7,0,0,Math.PI*2);ctx.fill();
+    }
+  });
+
+  // Update packages
+  packages.forEach(p=>{p.x-=2*speedMult;});
+  packages=packages.filter(p=>p.x>-60);
+  // Draw packages
+  packages.forEach(p=>{
+    ctx.fillStyle=p.correct?'#ffd86e':'#aaa';
+    ctx.fillRect(p.x,p.y,40,36);
+    ctx.fillStyle=p.correct?'#854f0b':'#555';
+    ctx.font='bold 8px Nunito,sans-serif';ctx.textAlign='center';
+    const words=p.label.split(' ');
+    words.forEach((w,i)=>ctx.fillText(w,p.x+20,p.y+12+i*10));
+    ctx.strokeStyle=p.correct?'#e8a052':'#888';ctx.lineWidth=2;
+    ctx.strokeRect(p.x,p.y,40,36);
+    // Bow
+    ctx.strokeStyle=p.correct?'#e05000':'#666';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(p.x,p.y+18);ctx.lineTo(p.x+40,p.y+18);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(p.x+20,p.y);ctx.lineTo(p.x+20,p.y+36);ctx.stroke();
+  });
+
+  // Update delivery zone
+  if(deliveryZone){
+    deliveryZone.x-=2*speedMult;
+    ctx.fillStyle='rgba(29,158,117,.25)';ctx.fillRect(deliveryZone.x,GND-70,deliveryZone.w,70);
+    ctx.strokeStyle='#1d9e75';ctx.lineWidth=2;
+    ctx.setLineDash([6,4]);ctx.strokeRect(deliveryZone.x,GND-70,deliveryZone.w,70);ctx.setLineDash([]);
+    ctx.fillStyle='#9fe1cb';ctx.font='bold 9px Nunito,sans-serif';ctx.textAlign='center';
+    ctx.fillText('DROP',deliveryZone.x+deliveryZone.w/2,GND-52);
+    ctx.fillText('HERE',deliveryZone.x+deliveryZone.w/2,GND-40);
+  }
+
+  // Gravity
+  courier.vy+=0.6;courier.y+=courier.vy;
+  const ground_y=GND-COURIER_H;
+  if(courier.y>=ground_y){courier.y=ground_y;courier.vy=0;courier.onGround=true;}
+
+  // Draw courier
+  const cx=courier.x,cy=courier.y;
+  ctx.fillStyle='#1a6fc4';ctx.fillRect(cx,cy+10,COURIER_W,COURIER_H-10);
+  ctx.fillStyle='#e8a052';ctx.beginPath();ctx.arc(cx+COURIER_W/2,cy+8,12,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fde8c8';ctx.beginPath();ctx.arc(cx+COURIER_W/2,cy+8,9,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillRect(cx+2,cy+12,COURIER_W-4,14);
+  ctx.fillStyle=courier.hasPackage?'#ffd86e':'rgba(255,255,255,.3)';
+  ctx.fillRect(cx-10,cy+14,10,12);
+  // Scooter
+  ctx.fillStyle='#0c447c';ctx.fillRect(cx-4,cy+COURIER_H-14,COURIER_W+8,8);
+  ctx.fillStyle='#334';ctx.beginPath();ctx.arc(cx+4,cy+COURIER_H,8,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(cx+COURIER_W+2,cy+COURIER_H,8,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#666';ctx.beginPath();ctx.arc(cx+4,cy+COURIER_H,4,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(cx+COURIER_W+2,cy+COURIER_H,4,0,Math.PI*2);ctx.fill();
+  if(courier.hasPackage){
+    ctx.fillStyle='#ffd86e';ctx.fillRect(cx+COURIER_W-2,cy+2,20,18);
+    ctx.strokeStyle='#e8a052';ctx.lineWidth=1.5;ctx.strokeRect(cx+COURIER_W-2,cy+2,20,18);
+  }
+
+  // Collision detection
+  const courierBox={x:cx+4,y:cy+8,w:COURIER_W-8,h:COURIER_H+2};
+  if(!courier.hasPackage&&runPhase==='collect'){
+    packages.forEach((p,i)=>{
+      if(rectsOverlap(courierBox,{x:p.x,y:p.y,w:40,h:36})){
+        if(p.correct){courier.hasPackage=true;runPhase='deliver';packages=[];document.getElementById('hud-pkg').textContent='Deliver to: '+deliveries[currentDelivery].target;}
+        else{wrongPickups++;packages.splice(i,1);}
+      }
+    });
+  }
+  if(courier.hasPackage&&runPhase==='deliver'&&deliveryZone){
+    if(rectsOverlap(courierBox,{x:deliveryZone.x,y:GND-70,w:deliveryZone.w,h:70})){
+      clearInterval(timerInterval);endRun(true);}
+  }
+  obstacles.forEach(o=>{
+    if(rectsOverlap(courierBox,{x:o.x+4,y:o.y+4,w:o.w-8,h:o.h-8})){
+      wrongPickups++;obstacles=obstacles.filter(ob=>ob!==o);if(timeLeft>3)timeLeft-=3;}
+  });
+
+  ctx.textAlign='left';
+  gameLoop=requestAnimationFrame(drawRunFrame);
+}
+
+function rectsOverlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+
+function endRun(success){
+  cancelAnimationFrame(gameLoop);gameLoop=null;
+  clearInterval(timerInterval);
+  document.onkeydown=null;
+  const elapsed=deliveries[currentDelivery].time-timeLeft;
+  deliveryTimes.push(elapsed);
+  if(success){
+    const pts=Math.max(50,100-elapsed*1.5+timeLeft*2);
+    score+=Math.round(pts);showDrop(Math.round(pts));
+  } else {
+    score+=20;showDrop(20);
+  }
+}
+
+function showDrop(pts){
+  const d=deliveries[currentDelivery];
+  goScreen('s-drop');
+  document.getElementById('drop-icon').textContent=d.icon;
+  document.getElementById('drop-hormone').textContent=d.hormone+' — Delivered!';
+  document.getElementById('drop-effect').textContent=d.effect;
+  document.getElementById('drop-points').textContent='+'+pts+' pts';
+  document.getElementById('btn-next').textContent=currentDelivery<deliveries.length-1?'NEXT DELIVERY →':'SEE DELIVERY LOG →';
+  const barsEl=document.getElementById('change-bars');barsEl.innerHTML='';
+  d.bars.forEach(b=>{
+    barsEl.innerHTML+=`<div class="change-bar-row"><span style="min-width:130px">${b.label}</span><div class="change-bar-track"><div class="change-bar-fill" style="width:0%" data-val="${b.val}"></div></div></div>`;
+  });
+  setTimeout(()=>{document.querySelectorAll('.change-bar-fill').forEach(el=>{el.style.width=el.dataset.val+'%';});},100);
+  logEntries.push({icon:d.icon,hormone:d.hormone,gland:d.gland,what:d.factWhat,change:d.factLog,isNew:true});
+}
+
+function nextDelivery(){
+  currentDelivery++;
+  if(currentDelivery<deliveries.length){showHQ();}
+  else{showLog();}
+}
+
+function showLog(){
+  goScreen('s-log');
+  const el=document.getElementById('log-entries');el.innerHTML='';
+  logEntries.forEach(e=>{
+    el.innerHTML+=`<div class="log-entry${e.isNew?' log-new':''}">
+      <div class="log-icon">${e.icon}</div>
+      <div class="log-h">${e.hormone}</div>
+      <div class="log-where">Produced by: ${e.gland}</div>
+      <div class="log-what">${e.what}</div>
+    </div>`;
+    e.isNew=false;
+  });
+}
+
+// ── BOSS LEVEL ──
+let bossFrame=0,bossCourier={x:80,y:0,vy:0,onGround:true,hasPackage:false};
+let bossObstacles=[],bossPackages=[],bossDZ=null,bossPhase='collect';
+let bossTimeLeft=90;
+
+function startBossLevel(){
+  bossStep=0;bossDone=false;bossFrame=0;bossTimeLeft=90;
+  bossCourier={x:80,y:0,vy:0,onGround:true,hasPackage:false};
+  bossObstacles=[];bossPackages=[];bossDZ=null;bossPhase='collect';
+  document.getElementById('transform-box').classList.remove('show');
+  document.getElementById('boss-timer').textContent='90s';
+  document.getElementById('boss-progress').textContent='Step 1 / 4';
+  const seqEl=document.getElementById('boss-sequence');seqEl.innerHTML='';
+  bossSequence.forEach((s,i)=>{
+    seqEl.innerHTML+=`<div class="seq-step${i===0?' active-step':''}" id="bss-${i}"><div class="step-num">${i+1}</div><div class="step-name">${s.name}</div></div>`;
+  });
+  goScreen('s-boss');
+  const canvas=document.getElementById('boss-canvas');
+  canvas.width=canvas.offsetWidth||560;
+  canvas.onclick=bossjump;
+  document.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();bossjump();}};
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    bossTimeLeft--;document.getElementById('boss-timer').textContent=bossTimeLeft+'s';
+    if(bossTimeLeft<=0){clearInterval(timerInterval);endBoss(false);}
+  },1000);
+  if(bossLoop)cancelAnimationFrame(bossLoop);
+  drawBossFrame();
+}
+
+function bossjump(){if(bossCourier.onGround){bossCourier.vy=-11;bossCourier.onGround=false;}}
+
+function drawBossFrame(){
+  if(bossDone)return;
+  const canvas=document.getElementById('boss-canvas');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const bW=canvas.width,bH=canvas.height,GND=bH-60;
+  ctx.fillStyle='#1a0a30';ctx.fillRect(0,0,bW,bH);
+  // Starfield
+  ctx.fillStyle='rgba(255,255,255,.7)';
+  for(let i=0;i<40;i++){const sx=(i*137+bossFrame*0.5)%bW;const sy=(i*73)%GND;ctx.fillRect(sx,sy,1.5,1.5);}
+  // Road
+  ctx.fillStyle='#2a0a5e';ctx.fillRect(0,GND,bW,bH-GND);
+  ctx.fillStyle='#3a1080';ctx.fillRect(0,GND,bW,3);
+  // Pulse waves
+  ctx.strokeStyle='rgba(255,216,110,.15)';ctx.lineWidth=2;
+  for(let w=0;w<4;w++){const phase=(bossFrame*3+w*40)%bW;ctx.beginPath();ctx.arc(phase,GND+15,15,Math.PI,Math.PI*2);ctx.stroke();}
+
+  bossFrame++;
+
+  // Spawn packages for current step
+  if(bossPhase==='collect'&&bossPackages.length===0&&bossFrame%100===50){
+    const s=bossSequence[bossStep];
+    bossPackages.push({x:bW+20,y:GND-46,label:s.name,correct:true,color:s.color});
+    bossPackages.push({x:bW+180,y:GND-46,label:bossSequence[(bossStep+2)%4].name,correct:false,color:'#888'});
+  }
+  if(bossPhase==='deliver'&&!bossDZ){bossDZ={x:bW+20,w:60};}
+
+  // Obstacles (more frequent)
+  if(bossFrame%60===0)bossObstacles.push({x:bW+20,y:GND-28,w:24,h:26});
+  bossObstacles.forEach(o=>{o.x-=3;});
+  bossObstacles=bossObstacles.filter(o=>o.x>-50);
+  bossObstacles.forEach(o=>{
+    ctx.fillStyle='#c83070';ctx.beginPath();ctx.moveTo(o.x,o.y+o.h);ctx.lineTo(o.x+12,o.y);ctx.lineTo(o.x+24,o.y+o.h);ctx.closePath();ctx.fill();
+  });
+
+  // Packages
+  bossPackages.forEach(p=>{p.x-=2.5;});
+  bossPackages=bossPackages.filter(p=>p.x>-60);
+  bossPackages.forEach(p=>{
+    ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,40,36);
+    ctx.strokeStyle=p.correct?'#fff':'#aaa';ctx.lineWidth=1.5;ctx.strokeRect(p.x,p.y,40,36);
+    ctx.fillStyle='#1a0a30';ctx.font='bold 7px Nunito,sans-serif';ctx.textAlign='center';
+    p.label.split(' ').forEach((w,i)=>ctx.fillText(w,p.x+20,p.y+12+i*10));
+  });
+
+  // DZ
+  if(bossDZ){
+    bossDZ.x-=2.5;
+    ctx.fillStyle='rgba(255,216,110,.2)';ctx.fillRect(bossDZ.x,GND-70,bossDZ.w,70);
+    ctx.strokeStyle='#ffd86e';ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.strokeRect(bossDZ.x,GND-70,bossDZ.w,70);ctx.setLineDash([]);
+    ctx.fillStyle='#ffd86e';ctx.font='bold 9px Nunito';ctx.textAlign='center';
+    ctx.fillText('DELIVER',bossDZ.x+bossDZ.w/2,GND-50);
+  }
+
+  // Courier gravity
+  bossCourier.vy+=0.6;bossCourier.y+=bossCourier.vy;
+  const g2=GND-COURIER_H;
+  if(bossCourier.y>=g2){bossCourier.y=g2;bossCourier.vy=0;bossCourier.onGround=true;}
+
+  // Draw courier
+  const cx=bossCourier.x,cy=bossCourier.y;
+  ctx.fillStyle='#ffd86e';ctx.fillRect(cx,cy+10,COURIER_W,COURIER_H-10);
+  ctx.fillStyle='#e8a052';ctx.beginPath();ctx.arc(cx+COURIER_W/2,cy+8,12,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fde8c8';ctx.beginPath();ctx.arc(cx+COURIER_W/2,cy+8,9,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#1a0a30';ctx.fillRect(cx+2,cy+12,COURIER_W-4,14);
+  ctx.fillStyle='#2a0a5e';ctx.fillRect(cx-4,cy+COURIER_H-14,COURIER_W+8,8);
+  ctx.fillStyle='#1a0a30';ctx.beginPath();ctx.arc(cx+4,cy+COURIER_H,8,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(cx+COURIER_W+2,cy+COURIER_H,8,0,Math.PI*2);ctx.fill();
+  if(bossCourier.hasPackage){
+    ctx.fillStyle=bossSequence[bossStep]?.color||'#ffd86e';
+    ctx.fillRect(cx+COURIER_W-2,cy+2,20,18);
+    ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.strokeRect(cx+COURIER_W-2,cy+2,20,18);
+  }
+
+  const cBox={x:cx+4,y:cy+8,w:COURIER_W-8,h:COURIER_H+2};
+
+  // Collect
+  if(!bossCourier.hasPackage&&bossPhase==='collect'){
+    bossPackages.forEach((p,i)=>{
+      if(rectsOverlap(cBox,{x:p.x,y:p.y,w:40,h:36})){
+        if(p.correct){bossCourier.hasPackage=true;bossPhase='deliver';bossPackages=[];}
+        else{bossPackages.splice(i,1);wrongPickups++;}
+      }
+    });
+  }
+  // Deliver
+  if(bossCourier.hasPackage&&bossPhase==='deliver'&&bossDZ){
+    if(rectsOverlap(cBox,{x:bossDZ.x,y:GND-70,w:bossDZ.w,h:70})){
+      bossCourier.hasPackage=false;bossDZ=null;bossPackages=[];bossPhase='collect';bossFrame=0;
+      document.getElementById('bss-'+bossStep).classList.remove('active-step');
+      document.getElementById('bss-'+bossStep).classList.add('done');
+      score+=50;bossStep++;
+      if(bossStep<4){
+        document.getElementById('bss-'+bossStep).classList.add('active-step');
+        document.getElementById('boss-progress').textContent='Step '+(bossStep+1)+' / 4';
+      } else {
+        clearInterval(timerInterval);endBoss(true);return;
+      }
+    }
+  }
+  // Obstacle hit
+  bossObstacles.forEach(o=>{
+    if(rectsOverlap(cBox,{x:o.x+4,y:o.y+4,w:o.w-8,h:o.h-8})){bossObstacles=bossObstacles.filter(ob=>ob!==o);if(bossTimeLeft>3)bossTimeLeft-=3;}
+  });
+
+  ctx.textAlign='left';
+  bossLoop=requestAnimationFrame(drawBossFrame);
+}
+
+function endBoss(success){
+  bossDone=true;cancelAnimationFrame(bossLoop);bossLoop=null;clearInterval(timerInterval);
+  document.onkeydown=null;
+  if(success){
+    score+=200;
+    document.getElementById('transform-chars').textContent='🧒 → 🧑';
+    document.getElementById('transform-desc').textContent='All four puberty hormones delivered in sequence! The hypothalamus, pituitary, and gonads worked in perfect coordination — triggering growth, development, and transformation from child to adolescent.';
+  } else {
+    document.getElementById('transform-chars').textContent='🧒 → 🧑';
+    document.getElementById('transform-desc').textContent='Time ran out — but you delivered '+bossStep+' of 4 puberty hormones. The process starts with the hypothalamus releasing GnRH, which triggers the pituitary, which signals the gonads.';
+  }
+  document.getElementById('transform-box').classList.add('show');
+}
+
+function showRank(){
+  goScreen('s-rank');
+  const avgTime=deliveryTimes.length>0?Math.round(deliveryTimes.reduce((a,b)=>a+b,0)/deliveryTimes.length):0;
+  document.getElementById('stat-deliveries').textContent=deliveries.length;
+  document.getElementById('stat-score').textContent=score;
+  document.getElementById('stat-time').textContent=avgTime+'s';
+  let rank='junior',title='Junior Courier',stars='⭐⭐',icon='📦';
+  if(score>=600&&wrongPickups<=2){rank='master';title='Master Courier';stars='🏆🏆🏆';icon='🏆';}
+  else if(score>=350){rank='senior';title='Senior Courier';stars='⭐⭐⭐';icon='⭐';}
+  document.getElementById('rank-icon').textContent=icon;
+  document.getElementById('rank-title').textContent=title;
+  document.getElementById('rank-stars').textContent=stars;
+  const bf=bonusFacts[rank];
+  document.getElementById('bonus-title').textContent=bf.title;
+  document.getElementById('bonus-text').textContent=bf.text;
+}
+
+function restartGame(){
+  currentDelivery=0;score=0;totalTime=0;wrongPickups=0;deliveryTimes=[];logEntries=[];
+  bossStep=0;bossDone=false;
+  showHQ();
+}
+</script>
